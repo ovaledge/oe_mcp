@@ -7,12 +7,16 @@ from typing import Any
 
 from server.constants import (
     MCP_ACCESS_DISAMBIGUATION_SEARCH_GUARD_DOC,
+    MCP_AI_ASSET_OBJECT_TYPE_ALIASES,
+    MCP_AI_ASSET_OBJECT_TYPES,
+    MCP_AI_ASSET_OBJECT_TYPES_DOC,
     MCP_ASSET_EXPLORER_FILTER_KEYS,
     MCP_ASSET_EXPLORER_SORT_DEFAULT_DIRECTION,
     MCP_ASSET_EXPLORER_SORT_DIRECTIONS,
     MCP_ASSET_EXPLORER_SORT_FIELDS,
     MCP_ASSET_EXPLORER_SORT_FIELDS_DOC,
-    MCP_CATALOG_OBJECT_TYPES_DOC,
+    MCP_CATALOG_OBJECT_TYPES,
+    MCP_PATH_AI_ASSET_DETAILS,
     MCP_PATH_ASSET_DETAILS,
     MCP_PATH_ASSET_EXPLORER,
     MCP_PATH_ASSET_LINEAGE,
@@ -39,6 +43,15 @@ from server.tools.common.descriptions import classify_tool_desc
 
 _TABLE_FILE_TYPES = frozenset({"oetable", "oefile"})
 
+
+def canonical_ai_asset_type(object_type: str | None) -> str | None:
+    """Map an AI asset alias to aig_models, aig_agents, or aig_usecases."""
+    key = (object_type or "").strip().lower()
+    if key in MCP_AI_ASSET_OBJECT_TYPES:
+        return key
+    return MCP_AI_ASSET_OBJECT_TYPE_ALIASES.get(key)
+
+
 _DESC_ASSET_EXPLORER = classify_tool_desc(
     MCP_ACCESS_DISAMBIGUATION_SEARCH_GUARD_DOC
     + "**Find data assets** (`asset_explorer`) — search the catalog for tables, files, "
@@ -48,7 +61,7 @@ _DESC_ASSET_EXPLORER = classify_tool_desc(
     "context_query. Omit object_type, tags, and terms (leave them unset) unless the user "
     "clearly asks for one kind of asset (e.g. \"tables only\", \"tagged Payments\", a named "
     "glossary term). Do not default to tables-only. After you shortlist hits, call "
-    "asset_details for full metadata.\n\n"
+    "asset_details or ai_asset_details.\n\n"
     f"Backend: POST {MCP_PATH_ASSET_EXPLORER}\n\n"
     "Keyword lists are JSON arrays: "
     f"{MCP_SEARCH_TERMS_PARAM}, {MCP_SEARCH_TAGS_PARAM}, {MCP_SEARCH_GLOSSARY_TERMS_PARAM}, "
@@ -80,9 +93,24 @@ _DESC_ASSET_DETAILS = classify_tool_desc(
     "shortlist — not for open-ended discovery.\n\n"
     f"Backend: GET {MCP_PATH_ASSET_DETAILS}\n\n"
     "object_type one of: "
-    + MCP_CATALOG_OBJECT_TYPES_DOC
+    + ", ".join(
+        sorted(MCP_CATALOG_OBJECT_TYPES - MCP_AI_ASSET_OBJECT_TYPES)
+    )
     + ". Response: details; optional profile and relationships; navLink/redirectUrl when "
-    "present. Playbooks: docs://ovaledge/mcp_workflows."
+    "present. AI use cases, models, and agents: ai_asset_details. "
+    "Playbooks: docs://ovaledge/mcp_workflows."
+)
+_DESC_AI_ASSET_DETAILS = classify_tool_desc(
+    "**View AI asset details** (`ai_asset_details`) — metadata for one AI use case, AI model, "
+    "or AI agent, read from Elasticsearch. Returns the name, business and technical "
+    "descriptions, governance roles, configured relationships, associated data objects, and "
+    "assessment status. Models and agents also include data boundary and regulatory adherence.\n\n"
+    f"Backend: GET {MCP_PATH_AI_ASSET_DETAILS}\n\n"
+    "**Not** asset_details — that tool is for tables, files, reports, and other catalog types. "
+    "**Not** asset_explorer — resolve the id there first, then call this tool.\n\n"
+    "Requires object_id + object_type ("
+    + MCP_AI_ASSET_OBJECT_TYPES_DOC
+    + "). Playbooks: docs://ovaledge/mcp_workflows. Read-only. RBAC enforced server-side."
 )
 _DESC_ASSET_LINEAGE = classify_tool_desc(
     "**Trace data lineage** (`asset_lineage`) — show where a table or file comes from and "
@@ -124,6 +152,14 @@ def _normalize_search_terms(terms: list[str] | None) -> list[str] | None:
         return None
     out = [t.strip() for t in terms if t and str(t).strip()]
     return out or None
+
+
+def _canonical_catalog_object_type(object_type: str | None) -> str | None:
+    """Map AI Governance aliases to aig_models, aig_agents, or aig_usecases."""
+    if object_type is None:
+        return None
+    key = object_type.strip().lower()
+    return MCP_AI_ASSET_OBJECT_TYPE_ALIASES.get(key, object_type)
 
 
 _DESCRIPTION_API_KEYS: tuple[tuple[str, str], ...] = (
