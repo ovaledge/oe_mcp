@@ -7,6 +7,7 @@ from server.constants import (
     MCP_ACCESS_PLATFORM_NAMES_NOT_SIGNALS_DOC,
     MCP_SOURCE_SYSTEMS_DOC,
     TOOL_ACCESS_EXPLORER,
+    TOOL_AI_ASSET_DETAILS,
     TOOL_ASSET_DETAILS,
     TOOL_ASSET_EXPLORER,
     TOOL_ASSET_LINEAGE,
@@ -50,7 +51,8 @@ def register(mcp: FastMCP) -> None:
             f"specific term/tag entity — do not replace the open catalog search with "
             f"type-scoped calls\n"
             f"4. Shortlist top hits; call {TOOL_ASSET_DETAILS} only for chosen object_id + "
-            f"object_type (not before shortlist)\n"
+            f"object_type (not before shortlist). For aig_models, aig_agents, or "
+            f"aig_usecases call {TOOL_AI_ASSET_DETAILS} instead\n"
             f"5. Use pagination or repeat search with nested filters "
             f"(certification, tableType, rating/dqIndex/nullDensity ranges, or sort "
             f"{{field,direction}} on metric-only listings — "
@@ -208,8 +210,9 @@ def register(mcp: FastMCP) -> None:
             f"Omit object_type unless the user named a type (tables/files/columns/…); "
             f"do not default to oetable-only or to tags=/terms= exact filters\n"
             f"2. Shortlist strong hits across returned object types; then call "
-            f"{TOOL_ASSET_DETAILS} for each shortlisted object_id + object_type — "
-            f"relationships are included for oetable; extract glossary/tag refs if present\n"
+            f"{TOOL_ASSET_DETAILS} for each shortlisted catalog object_id + object_type — "
+            f"relationships are included for oetable; extract glossary/tag refs if present. "
+            f"For aig_models, aig_agents, or aig_usecases call {TOOL_AI_ASSET_DETAILS}\n"
             f"3. Optionally call {TOOL_ASSET_EXPLORER} with name + object_type=glossary|oetag "
             f"only when resolving a specific term/tag entity from those refs\n"
             f"4. De-duplicate and rank: (1) open catalog search hits (2) entity relationships "

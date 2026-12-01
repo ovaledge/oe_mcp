@@ -12,6 +12,7 @@ from mcp.types import TextContent
 
 from server.constants import (
     TOOL_ACCESS_EXPLORER,
+    TOOL_AI_ASSET_DETAILS,
     TOOL_ASSET_DETAILS,
     TOOL_ASSET_EXPLORER,
     TOOL_ASSET_LINEAGE,
@@ -32,7 +33,12 @@ WORKFLOW_PROMPT_NAMES = tuple(sorted(MCP_WORKFLOW_PROMPT_NAMES))
 
 # Each prompt must reference the tools its instruction text tells the model to call.
 _PROMPT_REQUIRED_TOOLS: dict[str, tuple[str, ...]] = {
-    "data_discovery": (TOOL_ASSET_EXPLORER, TOOL_ASSET_DETAILS, TOOL_KNOWLEDGE_SEARCH),
+    "data_discovery": (
+        TOOL_ASSET_EXPLORER,
+        TOOL_ASSET_DETAILS,
+        TOOL_AI_ASSET_DETAILS,
+        TOOL_KNOWLEDGE_SEARCH,
+    ),
     "explain_business_term": (TOOL_ASSET_EXPLORER, TOOL_ASSET_DETAILS),
     "trust_assessment": (
         TOOL_ASSET_EXPLORER,
@@ -52,6 +58,7 @@ _PROMPT_REQUIRED_TOOLS: dict[str, tuple[str, ...]] = {
     "find_related_assets": (
         TOOL_ASSET_EXPLORER,
         TOOL_ASSET_DETAILS,
+        TOOL_AI_ASSET_DETAILS,
     ),
     "organizational_knowledge": (
         TOOL_KNOWLEDGE_SEARCH,

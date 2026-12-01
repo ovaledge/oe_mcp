@@ -83,6 +83,8 @@ class TestAssetExplorer:
         assert "omit object_type" in _DESC_ASSET_EXPLORER.lower()
         assert "do not default to tables-only" in _DESC_ASSET_EXPLORER.lower()
         assert "asset_details" in _DESC_ASSET_EXPLORER.lower()
+        assert "ai_asset_details" in _DESC_ASSET_EXPLORER.lower()
+        assert "include_parent/children" in _DESC_ASSET_EXPLORER.lower()
         assert "shortlist" in _DESC_ASSET_EXPLORER.lower()
         assert "exact governance names" in _DESC_ASSET_EXPLORER.lower()
         assert "find data assets" in _DESC_ASSET_EXPLORER.lower()
@@ -381,6 +383,26 @@ class TestAssetExplorer:
         await tool_fn(search_terms=["q"], object_type="oequery")
         assert _explorer_body(mock_oe_client)["objectType"] == "oequery"
 
+    async def test_search_accepts_aig_object_types(self, mock_oe_client: AsyncMock) -> None:
+        mock_oe_client.post.return_value = MOCK_SEARCH_RESPONSE
+        mcp = FastMCP(name="test", version="0.0.1")
+        catalog.register(mcp)
+        tool_fn = await get_tool_fn(mcp, "asset_explorer")
+        for object_type in ("aig_models", "aig_agents", "aig_usecases"):
+            mock_oe_client.reset_mock()
+            await tool_fn(search_terms=["risk"], object_type=object_type)
+            assert _explorer_body(mock_oe_client)["objectType"] == object_type
+
+    async def test_search_normalizes_aig_object_type_aliases(
+        self, mock_oe_client: AsyncMock
+    ) -> None:
+        mock_oe_client.post.return_value = MOCK_SEARCH_RESPONSE
+        mcp = FastMCP(name="test", version="0.0.1")
+        catalog.register(mcp)
+        tool_fn = await get_tool_fn(mcp, "asset_explorer")
+        await tool_fn(search_terms=["risk"], object_type="ai agent")
+        assert _explorer_body(mock_oe_client)["objectType"] == "aig_agents"
+
     async def test_glossary_placement_filters_forwarded(self, mock_oe_client: AsyncMock) -> None:
         mock_oe_client.post.return_value = MOCK_SEARCH_RESPONSE
         mcp = FastMCP(name="test", version="0.0.1")
@@ -595,6 +617,17 @@ class TestAssetDetails:
         assert out["data"]["redirectUrl"].endswith("#nav/glossary?browse=summary&id=2468")
         assert "redirectUrl" not in out
         assert "navUrl" not in out
+
+    async def test_asset_details_rejects_ai_types_without_http(
+        self, mock_oe_client: AsyncMock
+    ) -> None:
+        mcp = FastMCP(name="test", version="0.0.1")
+        catalog.register(mcp)
+        tool_fn = await get_tool_fn(mcp, "asset_details")
+        result = await tool_fn(object_id=12, object_type="aig_models")
+        assert result["status_code"] == 400
+        assert "ai_asset_details" in result["error"]
+        mock_oe_client.get.assert_not_called()
 
     async def test_object_id_and_type(self, mock_oe_client: AsyncMock) -> None:
         mock_oe_client.get.return_value = MOCK_ASSET_DETAIL
