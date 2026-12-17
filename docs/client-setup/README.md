@@ -9,7 +9,7 @@ Guides for connecting **OvalEdge MCP** from common editors and assistants.
 | **Cursor** | [SETUP_CURSOR.md](SETUP_CURSOR.md#local-stdio-configuration) | [SETUP_CURSOR.md](SETUP_CURSOR.md#remote-http-configuration) | [SETUP_CURSOR.md](SETUP_CURSOR.md#remote-oauth-auth_moderremote) |
 | **Kiro** | [SETUP_KIRO.md](SETUP_KIRO.md#local-stdio-configuration) | [SETUP_KIRO.md](SETUP_KIRO.md#remote-http-configuration) | — (use HTTP headers; no Okta Connect path documented) |
 | **Claude** (Desktop, Chat, Code) | [SETUP_CLAUDE.md](SETUP_CLAUDE.md) | [SETUP_CLAUDE.md](SETUP_CLAUDE.md) (`mcp-remote` / headers) | [SETUP_CLAUDE.md](SETUP_CLAUDE.md#remote-oauth-auth_moderremote) |
-| **VS Code + GitHub Copilot** | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#local-stdio-optional) | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#remote-http-remote_credentials) | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#remote-oauth-auth_moderremote) |
+| **VS Code + GitHub Copilot** | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#local-stdio-optional) | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#remote-http-remote_credentials) | [SETUP_VSCODE_GITHUB_COPILOT.md](SETUP_VSCODE_GITHUB_COPILOT.md#remote-oauth-auth_moderremote) · plugin [`plugins/copilot-ovaledge`](../../plugins/copilot-ovaledge/) |
 | **Microsoft Copilot** (Studio / Teams / M365 agents) | — | [SETUP_MICROSOFT_COPILOT.md](SETUP_MICROSOFT_COPILOT.md) (API key) | [SETUP_MICROSOFT_COPILOT.md](SETUP_MICROSOFT_COPILOT.md#remote-oauth-auth_moderremote) |
 | **Snowflake Cortex** (Agents / Intelligence) | — | — (OAuth only) | [SETUP_SNOWFLAKE_CORTEX.md](SETUP_SNOWFLAKE_CORTEX.md) |
 | **ChatGPT / Codex** | — | — (directories reject header auth) | [SETUP_CODEX.md](SETUP_CODEX.md) |
@@ -20,7 +20,8 @@ Guides for connecting **OvalEdge MCP** from common editors and assistants.
 
 | Product | Config surface |
 | ------- | -------------- |
-| **GitHub Copilot** (VS Code) | `.vscode/mcp.json` — top-level `servers`, `"type": "http"` |
+| **GitHub Copilot** (VS Code workspace MCP) | `.vscode/mcp.json` — top-level `servers`, `"type": "http"` |
+| **GitHub Copilot** (CLI / VS Code agent plugin) | `plugins/copilot-ovaledge` — Agent Plugins `mcp.json`, marketplace [`.github/plugin/marketplace.json`](../../.github/plugin/marketplace.json) |
 | **Microsoft Copilot** | Copilot Studio MCP wizard + publish/Agent Store — not `mcp.json` |
 | **Cursor / Kiro** | `mcpServers` in Cursor/Kiro MCP JSON |
 | **Claude Desktop** | `claude_desktop_config.json` (often via `mcp-remote` for remote HTTP) |
