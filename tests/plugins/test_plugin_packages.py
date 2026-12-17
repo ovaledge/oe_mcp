@@ -16,27 +16,61 @@ def _load(rel: str) -> dict:
     return data
 
 
-def test_claude_plugin_manifest_and_mcp_url_template() -> None:
+_GATEWAY = "https://mcpgateway.ovaledge.cloud/mcp"
+_AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+_AGENT_MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+
+
+def test_claude_plugin_manifest_and_mcp_url() -> None:
     plugin = _load("plugins/claude-ovaledge/.claude-plugin/plugin.json")
     assert plugin["name"] == "ovaledge"
     assert "mcp_url" in plugin["userConfig"]
     mcp = _load("plugins/claude-ovaledge/.mcp.json")
     server = mcp["mcpServers"]["ovaledge"]
     assert server["type"] == "http"
-    assert "${user_config.mcp_url}" in server["url"]
+    assert server["url"] == _GATEWAY
     skill = REPO_ROOT / "plugins/claude-ovaledge/skills/ovaledge-mcp-workflows/SKILL.md"
     assert skill.is_file()
     assert "docs://ovaledge/mcp_workflows" in skill.read_text(encoding="utf-8")
 
 
-def test_codex_plugin_manifest_uses_streamable_http_placeholder() -> None:
+def test_codex_plugin_manifest_uses_streamable_http() -> None:
     plugin = _load("plugins/codex-ovaledge/plugin.json")
     assert plugin["name"] == "ovaledge"
+    assert plugin["$schema"] == _AGENT_PLUGINS_SCHEMA
     mcp = _load("plugins/codex-ovaledge/mcp.json")
+    assert mcp["$schema"] == _AGENT_MCP_SCHEMA
     server = mcp["mcpServers"]["ovaledge"]
     assert server["type"] == "streamable-http"
-    assert server["url"].endswith("/mcp")
-    assert "YOUR_PUBLIC_MCP_BASE_URL" in server["url"]
+    assert server["url"] == _GATEWAY
+
+
+def test_copilot_plugin_manifest_uses_streamable_http() -> None:
+    plugin = _load("plugins/copilot-ovaledge/plugin.json")
+    assert plugin["name"] == "ovaledge"
+    assert plugin["$schema"] == _AGENT_PLUGINS_SCHEMA
+    mcp = _load("plugins/copilot-ovaledge/mcp.json")
+    assert mcp["$schema"] == _AGENT_MCP_SCHEMA
+    server = mcp["mcpServers"]["ovaledge"]
+    assert server["type"] == "streamable-http"
+    assert server["url"] == _GATEWAY
+    skill = REPO_ROOT / "plugins/copilot-ovaledge/skills/ovaledge-mcp-workflows/SKILL.md"
+    assert skill.is_file()
+    text = skill.read_text(encoding="utf-8")
+    assert "docs://ovaledge/mcp_workflows" in text
+    assert "8790" in text
+
+
+def test_m365_copilot_package_points_at_gateway() -> None:
+    manifest = _load("plugins/copilot-m365/appPackage/manifest.json")
+    assert manifest["version"] == "2.0.1"
+    connector = manifest["agentConnectors"][0]
+    remote = connector["toolSource"]["remoteMcpServer"]
+    assert remote["mcpServerUrl"] == _GATEWAY
+    skill = (
+        REPO_ROOT / "plugins/copilot-m365/appPackage/skills/ovaledge-mcp-workflows/SKILL.md"
+    )
+    assert skill.is_file()
 
 
 def test_repo_marketplaces_point_at_plugin_packages() -> None:
@@ -44,3 +78,6 @@ def test_repo_marketplaces_point_at_plugin_packages() -> None:
     assert claude["plugins"][0]["source"] == "./plugins/claude-ovaledge"
     agents = _load(".agents/plugins/marketplace.json")
     assert agents["plugins"][0]["source"]["path"] == "./plugins/codex-ovaledge"
+    copilot = _load(".github/plugin/marketplace.json")
+    assert copilot["name"] == "ovaledge-mcp"
+    assert copilot["plugins"][0]["source"] == "./plugins/copilot-ovaledge"

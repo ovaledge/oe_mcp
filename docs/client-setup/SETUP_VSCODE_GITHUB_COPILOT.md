@@ -1,6 +1,6 @@
 # VS Code + GitHub Copilot + OvalEdge MCP
 
-**Last reviewed:** July 2026.
+**Last reviewed:** December 2026.
 
 This guide is for **GitHub Copilot** in **Visual Studio Code** only. For **Microsoft Copilot** (Copilot Studio / Teams / M365 agents), use [SETUP_MICROSOFT_COPILOT.md](SETUP_MICROSOFT_COPILOT.md) — do not use this file.
 
@@ -159,6 +159,44 @@ Full allowlist (Cursor, Claude, Microsoft Copilot): [README_REMOTE_MCP.md — Ok
 Complete the browser Connect flow when VS Code prompts. If Okta rejects `redirect_uri`, confirm port **8790** is on the app allowlist.
 
 **GitHub Copilot CLI** (when supported): use the same fixed callback port via the CLI’s OAuth / `callbackPort` option so it matches Okta.
+
+---
+
+## In-repo plugin package
+
+For **GitHub Copilot CLI** and **VS Code agent plugins**, this repo ships
+[`plugins/copilot-ovaledge/`](../../plugins/copilot-ovaledge/). It is Agent
+Plugins 1.0 (same shape as the Codex package): root `plugin.json`, root
+`mcp.json`, and `skills/ovaledge-mcp-workflows/`. The MCP **server** is still
+`https://mcpgateway.ovaledge.cloud/mcp`.
+
+This is **not** `.vscode/mcp.json`. Workspace MCP uses a top-level `servers`
+object (sections above). The plugin uses Agent Plugins `mcpServers` and
+`"type": "streamable-http"`.
+
+| File | Role |
+|------|------|
+| `plugins/copilot-ovaledge/plugin.json` | Agent Plugins 1.0 manifest |
+| `plugins/copilot-ovaledge/mcp.json` | Streamable HTTP URL for the OvalEdge gateway |
+| `plugins/copilot-ovaledge/skills/ovaledge-mcp-workflows/` | Routing skill; playbooks stay on `docs://ovaledge/mcp_workflows` |
+
+The catalog is [`.github/plugin/marketplace.json`](../../.github/plugin/marketplace.json).
+
+From the **oe_mcp** repo root:
+
+```bash
+copilot plugin marketplace add ./
+copilot plugin install ovaledge@ovaledge-mcp
+```
+
+In a Copilot CLI session, `/plugin marketplace add ./` then install **ovaledge**.
+In VS Code, add this repo as a plugin marketplace (`chat.plugins.marketplaces`)
+or point `chat.pluginLocations` at `plugins/copilot-ovaledge` while developing.
+
+Complete OAuth when prompted, then start a **new** session before using tools
+or the bundled skill. Register Okta loopback URIs on port **8790** (see
+[Remote OAuth](#remote-oauth-auth_moderremote)). Do not put Okta secrets in
+the plugin.
 
 ---
 
