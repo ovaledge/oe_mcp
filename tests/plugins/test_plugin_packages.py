@@ -24,14 +24,16 @@ _AGENT_MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 def test_claude_plugin_manifest_and_mcp_url() -> None:
     plugin = _load("plugins/claude-ovaledge/.claude-plugin/plugin.json")
     assert plugin["name"] == "ovaledge"
-    assert "mcp_url" in plugin["userConfig"]
+    assert plugin["userConfig"]["mcp_url"]["default"] == _GATEWAY
     mcp = _load("plugins/claude-ovaledge/.mcp.json")
     server = mcp["mcpServers"]["ovaledge"]
     assert server["type"] == "http"
     assert server["url"] == _GATEWAY
     skill = REPO_ROOT / "plugins/claude-ovaledge/skills/ovaledge-mcp-workflows/SKILL.md"
     assert skill.is_file()
-    assert "docs://ovaledge/mcp_workflows" in skill.read_text(encoding="utf-8")
+    skill_text = skill.read_text(encoding="utf-8")
+    assert "docs://ovaledge/mcp_workflows" in skill_text
+    assert _GATEWAY in skill_text
 
 
 def test_codex_plugin_manifest_uses_streamable_http() -> None:
@@ -43,6 +45,8 @@ def test_codex_plugin_manifest_uses_streamable_http() -> None:
     server = mcp["mcpServers"]["ovaledge"]
     assert server["type"] == "streamable-http"
     assert server["url"] == _GATEWAY
+    skill = REPO_ROOT / "plugins/codex-ovaledge/skills/ovaledge-mcp-workflows/SKILL.md"
+    assert _GATEWAY in skill.read_text(encoding="utf-8")
 
 
 def test_copilot_plugin_manifest_uses_streamable_http() -> None:

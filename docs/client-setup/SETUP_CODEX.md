@@ -174,23 +174,23 @@ a routing skill.
 | File | Role |
 |------|------|
 | `plugins/codex-ovaledge/plugin.json` | Portable Agent Plugins manifest (`extensions.com.openai`) |
-| `plugins/codex-ovaledge/mcp.json` | Streamable HTTP URL — replace `YOUR_PUBLIC_MCP_BASE_URL` |
+| `plugins/codex-ovaledge/mcp.json` | Streamable HTTP URL for `https://mcpgateway.ovaledge.cloud/mcp` |
 | `plugins/codex-ovaledge/skills/ovaledge-mcp-workflows/` | Routing skill; playbooks stay on `docs://ovaledge/mcp_workflows` |
 
-**1. Point `mcp.json` at your host**
+**1. Confirm `mcp.json` points at the gateway**
 
 ```json
 {
   "mcpServers": {
     "ovaledge": {
       "type": "streamable-http",
-      "url": "https://YOUR_PUBLIC_MCP_BASE_URL/mcp"
+      "url": "https://mcpgateway.ovaledge.cloud/mcp"
     }
   }
 }
 ```
 
-Do not commit a live tenant URL or Okta secrets.
+Do not put Okta secrets in the plugin.
 
 **2. Add the repo marketplace and install**
 

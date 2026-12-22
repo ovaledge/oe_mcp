@@ -35,5 +35,6 @@ set that flag before approval.
 
 ## Auth
 
-This plugin talks to a remote `AUTH_MODE=remote` HTTPS `/mcp` URL. Directories
+This plugin talks to the remote OvalEdge gateway at
+`https://mcpgateway.ovaledge.cloud/mcp` (`AUTH_MODE=remote`). Directories
 do not accept stdio or `X-OvalEdge-*` headers.
