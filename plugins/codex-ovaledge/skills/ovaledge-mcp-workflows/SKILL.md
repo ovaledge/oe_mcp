@@ -35,7 +35,7 @@ set that flag before approval.
 
 ## Auth
 
-Public ChatGPT / Codex directory listings must use a remote `AUTH_MODE=remote`
-HTTPS `/mcp` URL. Directories do not accept stdio or `X-OvalEdge-*` headers.
-Replace `YOUR_PUBLIC_MCP_BASE_URL` in this plugin’s `mcp.json` with the deployed
-host before install.
+This plugin talks to the remote OvalEdge gateway at
+`https://mcpgateway.ovaledge.cloud/mcp` (`AUTH_MODE=remote`). Public ChatGPT /
+Codex directory listings must use that HTTPS `/mcp` URL. Directories do not
+accept stdio or `X-OvalEdge-*` headers.

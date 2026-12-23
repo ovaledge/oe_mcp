@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ovaledge",
+  "version": "2.0.0",
+  "description": "OvalEdge catalog, governance, knowledge, access, and data quality for GitHub Copilot.",
+  "author": {
+    "name": "OvalEdge",
+    "email": "info@ovaledge.com",
+    "url": "https://www.ovaledge.com"
+  },
+  "homepage": "https://www.ovaledge.com",
+  "repository": "https://github.com/ovaledge/oe_mcp",
+  "license": "MIT",
+  "keywords": ["ovaledge", "data-catalog", "governance", "mcp"]
+}

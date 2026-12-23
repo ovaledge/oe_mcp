@@ -5,7 +5,7 @@
   "description": "OvalEdge catalog, governance, knowledge, access, and data quality over remote MCP.",
   "author": {
     "name": "OvalEdge",
-    "email": "rohit.anand@ovaledge.com",
+    "email": "info@ovaledge.com",
     "url": "https://www.ovaledge.com"
   },
   "homepage": "https://www.ovaledge.com",
@@ -16,7 +16,8 @@
     "mcp_url": {
       "type": "string",
       "title": "OvalEdge MCP URL",
-      "description": "HTTPS Streamable HTTP endpoint including /mcp (AUTH_MODE=remote). Example: https://mcp.example.com/mcp",
+      "description": "HTTPS Streamable HTTP endpoint including /mcp (AUTH_MODE=remote). Default: https://mcpgateway.ovaledge.cloud/mcp",
+      "default": "https://mcpgateway.ovaledge.cloud/mcp",
       "required": true
     }
   }

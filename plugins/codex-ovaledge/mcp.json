@@ -3,7 +3,7 @@
   "mcpServers": {
     "ovaledge": {
       "type": "streamable-http",
-      "url": "https://YOUR_PUBLIC_MCP_BASE_URL/mcp"
+      "url": "https://mcpgateway.ovaledge.cloud/mcp"
     }
   }
 }
