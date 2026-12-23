@@ -151,7 +151,7 @@ If authorize fails with *redirect_uri must be a Login redirect URI*, add the exa
 For Claude Code / Cowork, this repo ships [`plugins/claude-ovaledge/`](../../plugins/claude-ovaledge/). The package points at `https://mcpgateway.ovaledge.cloud/mcp` and loads a skill that defers to `docs://ovaledge/mcp_workflows`.
 
 ```bash
-claude plugin validate plugins/claude-ovaledge
+claude plugin validate plugins/claude-ovaledge --profile directory --strict
 claude plugin marketplace add ./
 # or: claude --plugin-dir plugins/claude-ovaledge
 ```

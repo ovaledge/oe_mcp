@@ -34,6 +34,13 @@ def test_claude_plugin_manifest_and_mcp_url() -> None:
     skill_text = skill.read_text(encoding="utf-8")
     assert "docs://ovaledge/mcp_workflows" in skill_text
     assert _GATEWAY in skill_text
+    readme = REPO_ROOT / "plugins/claude-ovaledge/README.md"
+    assert readme.is_file()
+    readme_text = readme.read_text(encoding="utf-8")
+    assert "plugins/claude-ovaledge" in readme_text
+    assert "ovaledge/oe_mcp" in readme_text
+    assert (REPO_ROOT / "plugins/claude-ovaledge/LICENSE").is_file()
+    assert (REPO_ROOT / "plugins/claude-ovaledge/.claude-plugin/icon.png").is_file()
 
 
 def test_codex_plugin_manifest_uses_streamable_http() -> None:
