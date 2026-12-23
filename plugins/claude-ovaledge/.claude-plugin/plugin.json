@@ -12,6 +12,10 @@
   "repository": "https://github.com/ovaledge/oe_mcp",
   "license": "MIT",
   "keywords": ["ovaledge", "data-catalog", "governance", "mcp"],
+  "documentationUrl": "https://docs.ovaledge.com/mcp-server/model-context-protocol",
+  "supportUrl": "https://support.ovaledge.com",
+  "privacyPolicyUrl": "https://www.ovaledge.com/privacy",
+  "icon": "./.claude-plugin/icon.png",
   "userConfig": {
     "mcp_url": {
       "type": "string",
