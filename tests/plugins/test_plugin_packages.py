@@ -37,8 +37,18 @@ def test_claude_plugin_manifest_and_mcp_url() -> None:
     readme = REPO_ROOT / "plugins/claude-ovaledge/README.md"
     assert readme.is_file()
     readme_text = readme.read_text(encoding="utf-8")
-    assert "plugins/claude-ovaledge" in readme_text
-    assert "ovaledge/oe_mcp" in readme_text
+    assert "https://mcpgateway.ovaledge.cloud/mcp" in readme_text
+    lowered = readme_text.lower()
+    for banned in (
+        "install",
+        "shell",
+        ".mcp.json",
+        "secret",
+        "credential",
+        "claude plugin",
+        "--plugin-dir",
+    ):
+        assert banned not in lowered
     assert (REPO_ROOT / "plugins/claude-ovaledge/LICENSE").is_file()
     assert (REPO_ROOT / "plugins/claude-ovaledge/.claude-plugin/icon.png").is_file()
 
