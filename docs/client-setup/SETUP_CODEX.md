@@ -174,8 +174,9 @@ a routing skill.
 | File | Role |
 |------|------|
 | `plugins/codex-ovaledge/plugin.json` | Portable Agent Plugins manifest (`extensions.com.openai`) |
-| `plugins/codex-ovaledge/mcp.json` | Streamable HTTP URL for `https://mcpgateway.ovaledge.cloud/mcp` |
+| `plugins/codex-ovaledge/mcp.json` | Streamable HTTP URL and OpenAI OAuth settings for `https://mcpgateway.ovaledge.cloud/mcp` |
 | `plugins/codex-ovaledge/skills/ovaledge-mcp-workflows/` | Routing skill; playbooks stay on `docs://ovaledge/mcp_workflows` |
+| `plugins/codex-ovaledge/assets/` | Square listing icons referenced by `composerIcon` and `logo` |
 
 **1. Confirm `mcp.json` points at the gateway**
 
@@ -184,7 +185,18 @@ a routing skill.
   "mcpServers": {
     "ovaledge": {
       "type": "streamable-http",
-      "url": "https://mcpgateway.ovaledge.cloud/mcp"
+      "url": "https://mcpgateway.ovaledge.cloud/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcpgateway.ovaledge.cloud/authorize",
+            "tokenUrl": "https://mcpgateway.ovaledge.cloud/token",
+            "registrationUrl": "https://mcpgateway.ovaledge.cloud/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
     }
   }
 }

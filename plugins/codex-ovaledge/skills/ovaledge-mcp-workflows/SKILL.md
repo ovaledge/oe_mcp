@@ -30,12 +30,11 @@ First-person inventory without a named principal (“what tables can I see?”) 
 ## Governed writes
 
 Preview first. Show the preview. Wait for explicit user approval. Only then
-repeat with `write_confirmed_by_user=true` and the confirmation token. Never
+repeat with `write_confirmed_by_user=true` and the confirmation value. Never
 set that flag before approval.
 
-## Auth
+## Connection
 
-This plugin talks to the remote OvalEdge gateway at
-`https://mcpgateway.ovaledge.cloud/mcp` (`AUTH_MODE=remote`). Public ChatGPT /
-Codex directory listings must use that HTTPS `/mcp` URL. Directories do not
-accept stdio or `X-OvalEdge-*` headers.
+This plugin uses the OvalEdge gateway at
+`https://mcpgateway.ovaledge.cloud/mcp`. Sign in with your OvalEdge account
+when prompted. Results stay limited to that signed-in account.
