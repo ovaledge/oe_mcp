@@ -57,13 +57,41 @@ def test_codex_plugin_manifest_uses_streamable_http() -> None:
     plugin = _load("plugins/codex-ovaledge/plugin.json")
     assert plugin["name"] == "ovaledge"
     assert plugin["$schema"] == _AGENT_PLUGINS_SCHEMA
+    interface = plugin["extensions"]["com.openai"]["interface"]
+    assert len(interface["shortDescription"]) <= 30
+    assert interface["websiteURL"] == "https://www.ovaledge.com"
+    assert interface["supportURL"] == "https://support.ovaledge.com"
+    assert interface["privacyPolicyURL"] == "https://www.ovaledge.com/privacy"
+    assert interface["termsOfServiceURL"] == "https://www.ovaledge.com/eula"
+    assert interface["composerIcon"] == "./assets/icon.png"
+    assert interface["logo"] == "./assets/logo.png"
+    review = plugin["extensions"]["com.openai"]["review"]["test_cases"]
+    assert len(review["positive"]) == 5
+    assert len(review["negative"]) == 3
     mcp = _load("plugins/codex-ovaledge/mcp.json")
     assert mcp["$schema"] == _AGENT_MCP_SCHEMA
     server = mcp["mcpServers"]["ovaledge"]
     assert server["type"] == "streamable-http"
     assert server["url"] == _GATEWAY
+    auth = server["extensions"]["com.openai"]["auth"]
+    assert auth["type"] == "oauth"
+    assert auth["authorizationUrl"] == "https://mcpgateway.ovaledge.cloud/authorize"
+    assert auth["tokenUrl"] == "https://mcpgateway.ovaledge.cloud/token"
+    assert auth["registrationUrl"] == "https://mcpgateway.ovaledge.cloud/register"
+    assert auth["client"]["mode"] == "dcr"
     skill = REPO_ROOT / "plugins/codex-ovaledge/skills/ovaledge-mcp-workflows/SKILL.md"
-    assert _GATEWAY in skill.read_text(encoding="utf-8")
+    skill_text = skill.read_text(encoding="utf-8")
+    assert _GATEWAY in skill_text
+    assert "AUTH_MODE" not in skill_text
+    assert "stdio" not in skill_text
+    assert "X-OvalEdge-" not in skill_text
+    for rel in (
+        "plugins/codex-ovaledge/assets/icon.png",
+        "plugins/codex-ovaledge/assets/logo.png",
+        "plugins/codex-ovaledge/README.md",
+        "plugins/codex-ovaledge/LICENSE",
+    ):
+        assert (REPO_ROOT / rel).is_file(), f"missing {rel}"
 
 
 def test_copilot_plugin_manifest_uses_streamable_http() -> None:
