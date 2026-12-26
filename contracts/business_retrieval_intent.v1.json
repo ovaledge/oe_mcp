@@ -1,0 +1,265 @@
+{
+  "$defs": {
+    "RetrievalConcept": {
+      "additionalProperties": false,
+      "properties": {
+        "question_phrase": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Phrase"
+        },
+        "role": {
+          "enum": [
+            "entity",
+            "measure",
+            "dimension",
+            "time",
+            "supporting"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "terms": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Terms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "role",
+        "terms"
+      ],
+      "title": "RetrievalConcept",
+      "type": "object"
+    },
+    "RetrievalCondition": {
+      "additionalProperties": false,
+      "description": "A question condition typed by its logic, quoted from the question.\n\npresence: a field or related rows exist (or not) for the counted records.\nstate: a status the records are in; a stored value, or a field's presence.\nrelation: two role fields compared as same/different.\npair: two occurrences of one entity that share a key.\noutput_labels: category values the user lists for an output column.",
+      "properties": {
+        "field": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Fields",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "presence",
+            "state",
+            "relation",
+            "pair",
+            "output_labels"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Labels",
+          "type": "array"
+        },
+        "polarity": {
+          "anyOf": [
+            {
+              "enum": [
+                "present",
+                "absent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polarity"
+        },
+        "question_span": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Question Span",
+          "type": "string"
+        },
+        "use": {
+          "anyOf": [
+            {
+              "enum": [
+                "grouping",
+                "filter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Use"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind",
+        "question_span"
+      ],
+      "title": "RetrievalCondition",
+      "type": "object"
+    },
+    "RetrievalValueFilter": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Concept",
+          "type": "string"
+        },
+        "condition": {
+          "default": "equals",
+          "enum": [
+            "equals",
+            "present",
+            "absent"
+          ],
+          "title": "Condition",
+          "type": "string"
+        },
+        "question_span": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Span"
+        },
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept",
+        "value"
+      ],
+      "title": "RetrievalValueFilter",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "concepts": {
+      "items": {
+        "$ref": "#/$defs/RetrievalConcept"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Concepts",
+      "type": "array"
+    },
+    "conditions": {
+      "items": {
+        "$ref": "#/$defs/RetrievalCondition"
+      },
+      "maxItems": 6,
+      "title": "Conditions",
+      "type": "array"
+    },
+    "connection_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Connection Name"
+    },
+    "operation": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Operation",
+      "type": "string"
+    },
+    "schema_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Schema Name"
+    },
+    "value_filters": {
+      "items": {
+        "$ref": "#/$defs/RetrievalValueFilter"
+      },
+      "maxItems": 8,
+      "title": "Value Filters",
+      "type": "array"
+    }
+  },
+  "required": [
+    "concepts",
+    "operation"
+  ],
+  "title": "BusinessRetrievalIntent",
+  "type": "object"
+}

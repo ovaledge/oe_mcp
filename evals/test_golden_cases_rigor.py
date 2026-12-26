@@ -29,6 +29,7 @@ from evals.golden_cases import (  # noqa: E402
     golden_multi_turn_explore_details_lineage,
 )
 from evals.golden_cases_coverage import (  # noqa: E402
+    golden_business_analysis_clarify_then_suggest,
     golden_governed_service_request_create_two_step,
     golden_mcp_use_request_access_not_access_explorer,
 )
@@ -298,3 +299,20 @@ def test_request_access_golden_does_not_call_access_explorer() -> None:
     assert TOOL_ACCESS_EXPLORER not in names
     assert TOOL_CREATE_SERVICE_REQUEST in names
     assert TOOL_ASSET_EXPLORER in names
+
+
+def test_business_analysis_asks_first_and_creates_only_a_confirmed_draft() -> None:
+    calls = _tool_calls_from_turns(golden_business_analysis_clarify_then_suggest().turns)
+    names = [call.name for call in calls]
+    first_suggestion = next(
+        i for i, call in enumerate(calls) if "catalog_suggestions" in (call.args or {})
+    )
+    assert names[0] == "find_analysis_tables"
+    assert _structured_result(calls[0])["status"] == "needs_input"
+    assert first_suggestion > 0
+    creates = [call.args for call in calls if call.name == "create_glossary_term"]
+    assert [args["write_confirmed_by_user"] for args in creates] == [False, True]
+    assert all(args["publish"] is False for args in creates)
+    assert TOOL_UPDATE_ASSET_DESCRIPTIONS not in names
+    answer = calls[-1].args["suggestion_responses"][0]
+    assert answer["response"] == "acted" and answer["action_ref"]

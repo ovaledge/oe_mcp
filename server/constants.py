@@ -26,6 +26,8 @@ TOOL_GENERATE_DQ_QUERIES = "generate_dq_queries"  # dissolved into dq_rule_advis
 TOOL_VALIDATE_DQ_QUERIES = "validate_dq_queries"  # dissolved into dq_rule_advisor
 TOOL_CREATE_SQL_DQ_RULE = "create_sql_dq_rule"  # dissolved into dq_rule_manager
 TOOL_DQ_RULE_ADVISOR = "dq_rule_advisor"
+TOOL_FIND_ANALYSIS_TABLES = "find_analysis_tables"
+TOOL_RECORD_TABLE_SELECTION = "record_table_selection"
 TOOL_DQ_RULE_MANAGER = "dq_rule_manager"
 
 # MCP tool data classification (appended to every _DESC_* via classify_tool_desc).
@@ -127,6 +129,8 @@ MCP_UPDATE_CDE_OBJECT_TYPES_DOC = ", ".join(
 # ── OvalEdge MCP HTTP paths (appended to OVALEDGE_BASE_URL) ──────
 MCP_PATH_ASSET_EXPLORER = "/api/v1/mcp/asset-explorer"
 MCP_PATH_ASSET_DETAILS = "/api/v1/mcp/asset-details"
+MCP_PATH_ANALYSIS_CANDIDATES = "/api/v1/mcp/business-analysis/candidates"
+MCP_PATH_ANALYSIS_SELECTION = "/api/v1/mcp/business-analysis/selection"
 MCP_PATH_AI_ASSET_DETAILS = "/api/v1/mcp/ai-asset-details"
 MCP_AI_ASSET_OBJECT_TYPES = frozenset({"aig_models", "aig_agents", "aig_usecases"})
 MCP_AI_ASSET_OBJECT_TYPE_ALIASES: dict[str, str] = {

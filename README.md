@@ -43,6 +43,7 @@ Optional OpenTelemetry trace export to [Phoenix](https://arize.com/docs/phoenix)
 ## What this server provides
 
 - Catalog search and asset details (`asset_explorer`, `asset_details`) — paginate with `page` when results exceed one page. `asset_explorer` maps to **POST** `/api/v1/mcp/asset-explorer` (never GET); extra global-search facets go on nested `filters` (certification, `tableType`, `dqIndex` / `rating` / `popularity` / `nullDensity` / `density` / `rowCount` / `columnCount` ranges, `createdDate` `{from,to}`, …). Open-ended ranges pass only `min` or only `max`; exact metrics use `eq`. “More than N” uses inclusive `min` just above N. Filter-only calls (no `search_terms`) are valid and may set `sort={field,direction}` (e.g. most popular). See [server/docs/mcp_workflows.md](server/docs/mcp_workflows.md#asset-explorer-asset_explorer).
+- **Business analysis** (`find_analysis_tables`, `record_table_selection`): governed tables for a data question with the evidence for each one, then a report of the tables used and any catalog suggestions. Needs the OvalEdge setting `mcp.business_analysis.enabled` (off by default). It does not run SQL.
 - Column profile, entity relationships, lineage, metadata drift (`metadata_changes_between_crawls`)
 - Glossary/tag search and guided creation (`asset_explorer`, `create_glossary_term`, `create_tag`)
 - **Knowledge search** for organizational stories and product documentation (`knowledge_search`)
@@ -53,7 +54,7 @@ Optional OpenTelemetry trace export to [Phoenix](https://arize.com/docs/phoenix)
 - Assess/generate/validate/lookup via `dq_rule_advisor`; create/associate via `dq_rule_manager` (prompts: `assess_cde_dq_coverage`, `create_custom_sql_dq_workflow`)
 - Asset description, CDE, governance role, and custom field updates (`update_asset_descriptions`, `update_cde_associations`, `update_governance_roles`, `update_custom_field_value`)
 - Resource URIs (`ovaledge://catalog/...`, `ovaledge://governance/...`) and static guides (`docs://ovaledge/...`)
-- Twenty-two workflow prompts under `server/prompts/workflows/` (see below; canonical list in `server/mcp_surface.py`)
+- Twenty-three workflow prompts under `server/prompts/workflows/` (see below; canonical list in `server/mcp_surface.py`)
 
 Read and write tools honor OvalEdge permissions — the MCP does not bypass RBAC.
 
@@ -75,7 +76,7 @@ These rules apply to every MCP session (also exposed to clients as server **inst
 
 ## Tools, resources, and prompts
 
-### Tools (`server/tools/`) — 15 tools
+### Tools (`server/tools/`) — 18 tools
 
 Canonical inventory: `server/mcp_surface.py` (`MCP_TOOL_NAMES`).
 
@@ -88,6 +89,10 @@ Canonical inventory: `server/mcp_surface.py` (`MCP_TOOL_NAMES`).
 **Governance**
 
 - `create_glossary_term`, `create_tag`, `create_service_request`, `update_governance_roles`, `update_custom_field_value`
+
+**Business analysis**
+
+- `find_analysis_tables`, `record_table_selection` (records feedback only, so it has no confirm gate; it never changes the catalog)
 
 **Native access (RDAM)**
 
@@ -125,11 +130,11 @@ Canonical inventory: `server/mcp_surface.py` (`MCP_TOOL_NAMES`).
 
 Static product docs: `docs://ovaledge/...` (all `server/docs/*.md`, including `mcp_workflows`, `governance`, `asset_types`).
 
-### Prompts (`server/prompts/workflows/`) — 22 prompts
+### Prompts (`server/prompts/workflows/`) — 23 prompts
 
 Full list: [server/docs/mcp_workflows.md](server/docs/mcp_workflows.md#workflow-prompts). Inventory: `server/mcp_surface.py` (`MCP_WORKFLOW_PROMPT_NAMES`).
 
-Discovery: `data_discovery`, `explore_data_domain`, `find_related_assets`.  
+Discovery: `data_discovery`, `business_analysis`, `explore_data_domain`, `find_related_assets`.  
 Knowledge: `explain_business_term`, `organizational_knowledge`, `explain_tag`, `explain_dq_rule`, `platform_help`.  
 Lineage & quality: `trust_assessment`, `trace_data_lineage`, `metadata_drift`, `assess_cde_dq_coverage`, `create_custom_sql_dq_workflow`.  
 Access: `resolve_object_access`, `native_source_access`, `catalog_object_access`, `dam_object_browse`.  

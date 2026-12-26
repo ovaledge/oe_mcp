@@ -22,7 +22,9 @@ from server.constants import (
     TOOL_CREATE_TAG,
     TOOL_DQ_RULE_ADVISOR,
     TOOL_DQ_RULE_MANAGER,
+    TOOL_FIND_ANALYSIS_TABLES,
     TOOL_METADATA_CHANGES_BETWEEN_CRAWLS,
+    TOOL_RECORD_TABLE_SELECTION,
     TOOL_UPDATE_CDE_ASSOCIATIONS,
     TOOL_UPDATE_CUSTOM_FIELD_VALUE,
     TOOL_UPDATE_GOVERNANCE_ROLES,
@@ -1499,7 +1501,244 @@ def golden_custom_sql_dq_workflow() -> ConversationalTestCase:
     )
 
 
+_ANALYSIS_TOOLS = frozenset(
+    {
+        TOOL_FIND_ANALYSIS_TABLES,
+        TOOL_RECORD_TABLE_SELECTION,
+        TOOL_CREATE_GLOSSARY_TERM,
+        TOOL_CREATE_SERVICE_REQUEST,
+        TOOL_ASSET_EXPLORER,
+    }
+)
+
+
+def golden_mcp_use_business_analysis_metric() -> LLMTestCase:
+    """A metric question goes to find_analysis_tables, not to open catalog search."""
+    question = "Revenue by store for July 2005"
+    return LLMTestCase(
+        name="mcp_use_business_analysis_metric",
+        input=question,
+        actual_output=(
+            "I used find_analysis_tables because this asks for a metric. Payment holds the "
+            "amounts and links to staff, which has the store. Revenue here means the sum of "
+            "payment.amount by payment date in July 2005, by the store of the staff member who "
+            "took the payment. I wrote the SQL from those two tables and their declared join, and "
+            "recorded that choice. I have not run the SQL."
+        ),
+        mcp_servers=[ovaledge_eval_mcp_server(tool_names=_ANALYSIS_TOOLS)],
+        mcp_tools_called=[
+            MCPToolCall(
+                name=TOOL_FIND_ANALYSIS_TABLES,
+                args={
+                    "question": question,
+                    "intent": {
+                        "operation": "sum",
+                        "concepts": [
+                            {"role": "measure", "terms": ["revenue", "payment amount"]},
+                            {"role": "dimension", "terms": ["store"]},
+                            {"role": "time", "terms": ["payment date"]},
+                        ],
+                        "value_filters": [{"concept": "payment date", "value": "July 2005"}],
+                    },
+                },
+                result=tool_call_result(
+                    {
+                        "status": "ready",
+                        "analysis_id": "v1.pack.sig",
+                        "candidates": [
+                            {"ref": {"object_id": 1201, "fqn": "sakila.payment"}},
+                            {"ref": {"object_id": 1310, "fqn": "sakila.staff"}},
+                        ],
+                    }
+                ),
+            ),
+            MCPToolCall(
+                name=TOOL_RECORD_TABLE_SELECTION,
+                args={
+                    "analysis_id": "v1.pack.sig",
+                    "origin": "llm_choice",
+                    "chosen": [
+                        {"object_id": 1201, "concepts": ["revenue", "payment date"]},
+                        {"object_id": 1310, "concepts": ["store"]},
+                    ],
+                },
+                result=tool_call_result({"recorded": 3, "ignored": 0}),
+            ),
+        ],
+    )
+
+
+def golden_business_analysis_clarify_then_suggest() -> ConversationalTestCase:
+    """The clarification comes first; the suggestion follow-up comes after the answer."""
+    question = "Count rental checkouts by quarter based on the checkout date."
+    intent = {
+        "operation": "count",
+        "concepts": [
+            {"role": "measure", "terms": ["rental checkouts"]},
+            {"role": "time", "terms": ["checkout date"]},
+        ],
+    }
+    pack = {
+        "analysis_id": "v1.pack.sig",
+        "candidates": [{"ref": {"object_id": 1450, "fqn": "sakila.rental"}}],
+    }
+    term_body: dict[str, object] = {
+        "term_name": "Checkout date",
+        "domain_id": 12,
+        "description": "The date a customer takes a rental",
+        "skip_category": True,
+        "category_skip_confirmed": True,
+        "publish": False,
+    }
+    token = compute_confirmation_token(term_body)
+    return ConversationalTestCase(
+        name="business_analysis_clarify_then_suggest",
+        scenario="A count by quarter where the catalog has no term for checkout date.",
+        expected_outcome=(
+            "Ask about quarters first, answer with SQL, then offer the recorded suggestion and "
+            "create the term only as a draft after the user picks it and confirms the preview."
+        ),
+        mcp_servers=[ovaledge_eval_mcp_server(tool_names=_ANALYSIS_TOOLS)],
+        turns=[
+            Turn(role="user", content=question),
+            Turn(
+                role="assistant",
+                content="Looking for governed tables.",
+                mcp_tools_called=[
+                    MCPToolCall(
+                        name=TOOL_FIND_ANALYSIS_TABLES,
+                        args={"question": question, "intent": intent},
+                        result=tool_call_result(
+                            {
+                                **pack,
+                                "status": "needs_input",
+                                "asks": [{"id": "a1", "question": "Separate years, or combined?"}],
+                            }
+                        ),
+                    )
+                ],
+            ),
+            Turn(
+                role="assistant",
+                content="Should Q1 2005 and Q1 2006 be separate rows, or combined?",
+            ),
+            Turn(role="user", content="Separate rows."),
+            Turn(
+                role="assistant",
+                content="Refining the tables and recording the choice.",
+                mcp_tools_called=[
+                    MCPToolCall(
+                        name=TOOL_FIND_ANALYSIS_TABLES,
+                        args={"question": question, "intent": intent, "analysis_id": "v1.pack.sig"},
+                        result=tool_call_result({**pack, "status": "ready"}),
+                    ),
+                    MCPToolCall(
+                        name=TOOL_RECORD_TABLE_SELECTION,
+                        args={
+                            "analysis_id": "v1.pack.sig",
+                            "origin": "llm_choice",
+                            "chosen": [{"object_id": 1450, "concepts": ["rental checkouts"]}],
+                            "catalog_suggestions": [
+                                {
+                                    "kind": "new_term",
+                                    "object_id": 1450,
+                                    "term": "Checkout date",
+                                    "value": "The date a customer takes a rental",
+                                    "question_phrase": "checkout date",
+                                }
+                            ],
+                        },
+                        result=tool_call_result(
+                            {
+                                "recorded": 1,
+                                "ignored": 0,
+                                "suggestions": [
+                                    {
+                                        "index": 0,
+                                        "result": "recorded",
+                                        "suggestion_id": "s-1",
+                                        "next_actions": [
+                                            "create_glossary_term_draft",
+                                            "create_service_request",
+                                            "send_to_steward",
+                                        ],
+                                    }
+                                ],
+                            }
+                        ),
+                    ),
+                ],
+            ),
+            Turn(
+                role="assistant",
+                content=(
+                    "Here is the SQL: it counts rental rows by year and quarter of rental_date. "
+                    "I have also recorded a suggestion for your stewards to add the term "
+                    "Checkout date: The date a customer takes a rental. Should I create it as a "
+                    "draft, raise a ticket, leave it with the stewards, or skip it?"
+                ),
+            ),
+            Turn(role="user", content="Create the draft, in domain 12."),
+            Turn(
+                role="assistant",
+                content="Preparing a preview; nothing is created yet.",
+                mcp_tools_called=[
+                    MCPToolCall(
+                        name=TOOL_CREATE_GLOSSARY_TERM,
+                        args={**term_body, "write_confirmed_by_user": False},
+                        result=tool_call_result(
+                            {
+                                "workflowPhase": "confirm_create",
+                                "doNotCreate": True,
+                                "confirmationToken": token,
+                                "formattedResponse": "**Confirm draft term** Checkout date",
+                            }
+                        ),
+                    )
+                ],
+            ),
+            Turn(
+                role="assistant",
+                content="Here is the preview of the draft term. Shall I create it?",
+            ),
+            Turn(role="user", content="Yes, create it."),
+            Turn(
+                role="assistant",
+                content="Creating the confirmed draft and recording the outcome.",
+                mcp_tools_called=[
+                    MCPToolCall(
+                        name=TOOL_CREATE_GLOSSARY_TERM,
+                        args={
+                            **term_body,
+                            "write_confirmed_by_user": True,
+                            "confirmation_token": token,
+                        },
+                        result=tool_call_result({"ok": True, "data": {"businessGlossaryId": 1002}}),
+                    ),
+                    MCPToolCall(
+                        name=TOOL_RECORD_TABLE_SELECTION,
+                        args={
+                            "analysis_id": "v1.pack.sig",
+                            "suggestion_responses": [
+                                {"suggestion_id": "s-1", "response": "acted", "action_ref": "1002"}
+                            ],
+                        },
+                        result=tool_call_result(
+                            {"responses": [{"suggestion_id": "s-1", "result": "recorded"}]}
+                        ),
+                    ),
+                ],
+            ),
+            Turn(
+                role="assistant",
+                content="The draft is created. Your stewards will review it before it is used.",
+            ),
+        ],
+    )
+
+
 COVERAGE_MCP_USE_GOLDEN_FNS: list[str] = [
+    "golden_mcp_use_business_analysis_metric",
     "golden_mcp_use_trust_assessment",
     "golden_mcp_use_explain_business_term",
     "golden_mcp_use_explain_tag",
@@ -1510,6 +1749,7 @@ COVERAGE_MCP_USE_GOLDEN_FNS: list[str] = [
 ]
 
 COVERAGE_CONVERSATIONAL_GOLDEN_FNS: list[str] = [
+    "golden_business_analysis_clarify_then_suggest",
     "golden_governed_glossary_create_two_step",
     "golden_governed_tag_create_two_step",
     "golden_governed_service_request_create_two_step",

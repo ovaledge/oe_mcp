@@ -1868,6 +1868,127 @@
         }
       ],
       "llm_score": false
+    },
+    {
+      "name": "example_find_and_record_analysis_tables",
+      "input": "How much revenue did each store take?",
+      "actual_output": "I found the payment table for revenue, linked to staff for the store, wrote the SQL from those tables, and recorded the choice.",
+      "mcp_tools_called": [
+        {
+          "name": "find_analysis_tables",
+          "args": {
+            "question": "How much revenue did each store take?",
+            "intent": {
+              "operation": "sum",
+              "concepts": [
+                {
+                  "role": "measure",
+                  "terms": [
+                    "revenue"
+                  ]
+                },
+                {
+                  "role": "dimension",
+                  "terms": [
+                    "store"
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "ready",
+            "analysis_id": "v1.pack.sig",
+            "candidates": [
+              {
+                "ref": {
+                  "object_id": 1201,
+                  "fqn": "sakila.payment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "record_table_selection",
+          "args": {
+            "analysis_id": "v1.pack.sig",
+            "origin": "llm_choice",
+            "chosen": [
+              {
+                "object_id": 1201,
+                "concepts": [
+                  "revenue"
+                ]
+              }
+            ]
+          },
+          "result": {
+            "recorded": 1,
+            "ignored": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "example_analysis_tables_rate_limited",
+      "input": "How much revenue did each store take?",
+      "actual_output": "OvalEdge is limiting requests right now, so I did not guess the tables. I can try again in a minute.",
+      "mcp_tools_called": [
+        {
+          "name": "find_analysis_tables",
+          "args": {
+            "question": "How much revenue did each store take?",
+            "intent": {
+              "operation": "sum",
+              "concepts": [
+                {
+                  "role": "measure",
+                  "terms": [
+                    "revenue"
+                  ]
+                },
+                {
+                  "role": "dimension",
+                  "terms": [
+                    "store"
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "error_code": "RATE_LIMITED",
+            "retry_after": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "example_record_table_outside_pack",
+      "input": "Use table 999 instead.",
+      "actual_output": "Table 999 was not one of the tables found for this question, so the choice was not recorded. I can search again.",
+      "mcp_tools_called": [
+        {
+          "name": "record_table_selection",
+          "args": {
+            "analysis_id": "v1.pack.sig",
+            "origin": "user_correction",
+            "chosen": [
+              {
+                "object_id": 999,
+                "concepts": [
+                  "revenue"
+                ]
+              }
+            ],
+            "user_statement": "Use table 999 instead"
+          },
+          "result": {
+            "error_code": "OUTSIDE_PACK"
+          }
+        }
+      ]
     }
   ]
 }

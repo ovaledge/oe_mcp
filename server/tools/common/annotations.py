@@ -53,9 +53,18 @@ GOVERNED_EXECUTE = ToolAnnotations(
     open_world_hint=False,
 )
 
+#: Stores feedback about an analysis; adds to it on repeat and never changes the catalog.
+RECORDS_FEEDBACK = ToolAnnotations(
+    read_only_hint=False,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=False,
+)
+
 __all__ = [
     "GOVERNED_CREATE",
     "GOVERNED_EXECUTE",
     "GOVERNED_UPDATE",
     "READ_ONLY",
+    "RECORDS_FEEDBACK",
 ]

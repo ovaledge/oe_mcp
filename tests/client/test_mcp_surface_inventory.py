@@ -22,6 +22,8 @@ from server.mcp_surface import (
 def mcp_client(mock_oe_client: AsyncMock):  # noqa: ARG001
     return create_mcp()
 
+_FEEDBACK_ONLY_TOOLS = frozenset({"record_table_selection"})
+
 
 class TestMcpSurfaceInventory:
     async def test_list_tools_matches_expected_set(self, mcp_client) -> None:
@@ -57,6 +59,11 @@ class TestMcpSurfaceInventory:
             properties = (tool.input_schema or {}).get("properties", {})
             is_governed_write = "write_confirmed_by_user" in properties
             read_only = bool(tool.annotations.read_only_hint)
+            if tool.name in _FEEDBACK_ONLY_TOOLS:
+                # Stores feedback, never catalog data: no confirm gate, but not a read either.
+                assert not is_governed_write and not read_only
+                assert tool.annotations.destructive_hint is False
+                continue
             if is_governed_write == read_only:
                 wrong.append(
                     f"{tool.name}: governed_write={is_governed_write} "

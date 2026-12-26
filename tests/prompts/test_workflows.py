@@ -33,6 +33,12 @@ WORKFLOW_PROMPT_NAMES = tuple(sorted(MCP_WORKFLOW_PROMPT_NAMES))
 
 # Each prompt must reference the tools its instruction text tells the model to call.
 _PROMPT_REQUIRED_TOOLS: dict[str, tuple[str, ...]] = {
+    "business_analysis": (
+        "find_analysis_tables",
+        "record_table_selection",
+        "create_glossary_term",
+        "create_service_request",
+    ),
     "data_discovery": (
         TOOL_ASSET_EXPLORER,
         TOOL_ASSET_DETAILS,

@@ -4,7 +4,7 @@ This document is the **agent routing guide** for the OvalEdge MCP server. It is 
 
 **Agents must read this resource** at session start and before multi-step workflows, governed writes, native source access (RDAM), catalog permissions checks, or DQ operations. Server instructions (`server/app.py`) and tool descriptions link here; workflow prompts assume you have loaded this guide or an equivalent section.
 
-Canonical inventories (used by tests): **`server/mcp_surface.py`** — `MCP_TOOL_NAMES` (15 tools), `MCP_WORKFLOW_PROMPT_NAMES` (22 prompts), `MCP_OVALEDGE_RESOURCE_TEMPLATES` (5 object-detail templates).
+Canonical inventories (used by tests): **`server/mcp_surface.py`** — `MCP_TOOL_NAMES` (18 tools), `MCP_WORKFLOW_PROMPT_NAMES` (23 prompts), `MCP_OVALEDGE_RESOURCE_TEMPLATES` (5 object-detail templates).
 
 There is **no MCP protocol “tool priority” field**. Routing is guided by:
 
@@ -20,6 +20,7 @@ There is **no MCP protocol “tool priority” field**. Routing is guided by:
 | User intent | Start with |
 |-------------|------------|
 | Find tables, files, reports, columns (incl. first-person “what can I see/view/access?” without a named principal) | `asset_explorer` (Find data assets; omit `object_type` unless query implies a type) → `asset_details` after shortlist |
+| Metric, count, trend, comparison or ranking over business data | `find_analysis_tables` → explain and write SQL → `record_table_selection`; prompt `business_analysis` |
 | Rich metadata, column profile, or table relationships | `asset_details` (View asset details; after search or when `object_id` known) |
 | AI use case, AI model, or AI agent metadata | `ai_asset_details` (View AI asset details; after `asset_explorer` shortlist) |
 | Org policies, playbooks, narratives, or OvalEdge product how-to | `knowledge_search` (Search knowledge & docs); prompts `organizational_knowledge`, `platform_help` |
@@ -58,6 +59,8 @@ There is **no MCP protocol “tool priority” field**. Routing is guided by:
 |--------|------|----------------|
 | Catalog | `asset_explorer` | — |
 | Catalog | `asset_details` | — |
+| Business analysis | `find_analysis_tables` | — |
+| Business analysis | `record_table_selection` | — (stores feedback, not catalog data) |
 | Catalog | `ai_asset_details` | — |
 | Catalog | `asset_lineage` | — |
 | Catalog | `metadata_changes_between_crawls` | — |
@@ -301,12 +304,13 @@ Static platform markdown (this folder): `docs://ovaledge/{filename}`:
 
 ## Workflow prompts
 
-Invoke by name from the MCP client when supported. Each prompt returns instruction text that tells the agent which tools to call in order. **22 prompts** registered (see `MCP_WORKFLOW_PROMPT_NAMES` in `server/mcp_surface.py`).
+Invoke by name from the MCP client when supported. Each prompt returns instruction text that tells the agent which tools to call in order. **23 prompts** registered (see `MCP_WORKFLOW_PROMPT_NAMES` in `server/mcp_surface.py`).
 
 ### Discovery
 
 | Prompt | Purpose |
 |--------|---------|
+| `business_analysis` | Answer a metric, trend or ranking question: governed tables, reasons, SQL, and catalog gaps for stewards |
 | `data_discovery` | Find datasets for a business need; glossary cross-check; optional data stories |
 | `explore_data_domain` | Domain overview: terms, tables, tags, stories |
 | `find_related_assets` | Joins, entity relationships, shared glossary/tags |

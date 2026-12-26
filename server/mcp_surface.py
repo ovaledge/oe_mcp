@@ -26,8 +26,10 @@ from server.constants import (
     TOOL_CREATE_TAG,
     TOOL_DQ_RULE_ADVISOR,
     TOOL_DQ_RULE_MANAGER,
+    TOOL_FIND_ANALYSIS_TABLES,
     TOOL_KNOWLEDGE_SEARCH,
     TOOL_METADATA_CHANGES_BETWEEN_CRAWLS,
+    TOOL_RECORD_TABLE_SELECTION,
     TOOL_UPDATE_ASSET_DESCRIPTIONS,
     TOOL_UPDATE_CDE_ASSOCIATIONS,
     TOOL_UPDATE_CUSTOM_FIELD_VALUE,
@@ -52,11 +54,14 @@ MCP_TOOL_NAMES: frozenset[str] = frozenset(
         TOOL_DQ_RULE_MANAGER,
         TOOL_ACCESS_EXPLORER,
         TOOL_AI_ASSET_DETAILS,
+        TOOL_FIND_ANALYSIS_TABLES,
+        TOOL_RECORD_TABLE_SELECTION,
     }
 )
 
 MCP_WORKFLOW_PROMPT_NAMES: frozenset[str] = frozenset(
     {
+        "business_analysis",
         "data_discovery",
         "explain_business_term",
         "trust_assessment",
